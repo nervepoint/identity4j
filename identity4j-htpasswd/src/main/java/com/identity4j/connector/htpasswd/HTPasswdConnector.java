@@ -23,6 +23,7 @@ package com.identity4j.connector.htpasswd;
  */
 
 import java.io.UnsupportedEncodingException;
+import java.nio.file.Path;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -49,6 +50,14 @@ public class HTPasswdConnector extends AbstractFlatFileConnector<FlatFileConfigu
         catch(ClassNotFoundException cnfe) {
             log.warn("HTPasswdConnector: failed to load encoder classes; password hashing may be unavailable", cnfe);
         }
+    }
+
+    public HTPasswdConnector(Path passwordFile) {
+		this(new FlatFileConfiguration(passwordFile));
+    }
+    
+    public HTPasswdConnector(FlatFileConfiguration config) {
+		open(config);
     }
     
     public HTPasswdConnector() {

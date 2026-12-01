@@ -60,6 +60,14 @@ public class MultiMap implements Serializable, Map<String, String[]> {
 		return mm;
 	}
 
+	public static Map<String, String[]> fromProperties(Properties properties) {
+		MultiMap mm = new MultiMap();
+		for(Map.Entry<Object, Object> entry : properties.entrySet()) {
+			mm.put(entry.getKey().toString(), new String[] { entry.getValue().toString() });
+		}
+		return mm;
+	}
+
 	/**
 	 * Construct using a empty map.
 	 */
