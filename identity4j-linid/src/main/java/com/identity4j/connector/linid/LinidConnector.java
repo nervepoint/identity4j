@@ -9,6 +9,7 @@ import com.identity4j.connector.Media;
 import com.identity4j.connector.OperationContext;
 import com.identity4j.connector.ResultIterator;
 import com.identity4j.connector.exception.ConnectorException;
+import com.identity4j.connector.exception.InvalidLoginCredentialsException;
 import com.identity4j.connector.exception.PrincipalNotFoundException;
 import com.identity4j.connector.principal.Identity;
 import com.identity4j.connector.principal.IdentityImpl;
@@ -97,6 +98,12 @@ public class LinidConnector extends AbstractConnector<ConnectorConfigurationPara
 
 	@Override
 	protected void onOpen(ConnectorConfigurationParameters parameters) throws ConnectorException {
+	}
+
+	@Override
+	public Identity logon(String username, char[] password)
+			throws PrincipalNotFoundException, InvalidLoginCredentialsException, ConnectorException {
+		return iddb.authenticate(username, password).map(this::idToIdentity).orElseThrow(() -> new InvalidLoginCredentialsException("Invalid username or password."));
 	}
 
 }

@@ -11,12 +11,12 @@ package com.identity4j.connector;
  * it under the terms of the GNU Lesser General Public License as
  * published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Lesser Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Lesser Public
  * License along with this program.  If not, see
  * <http://www.gnu.org/licenses/lgpl-3.0.html>.
@@ -50,8 +50,9 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	private static final Log securityLog = LogFactory.getLog("security." + AbstractConnector.class.getName());
 
 	private P parameters;
-	private Map<String,Object> attributes = new HashMap<String,Object>();
-	
+	private Map<String,Object> attributes = new HashMap<>();
+
+	@Override
 	public PasswordCharacteristics getPasswordCharacteristics() {
 		throw new UnsupportedOperationException();
 	}
@@ -61,6 +62,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		throw new UnsupportedOperationException();
 	}
 
+	@Override
 	public Iterator<? extends PasswordCharacteristics> getPasswordPolicies() {
 		throw new UnsupportedOperationException();
 	}
@@ -72,12 +74,12 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 
 	@Override
 	public Count<Long> countIdentities(OperationContext opContext) throws ConnectorException {
-		return new Count<Long>(count(allIdentities(opContext)), opContext.getTag());
+		return new Count<>(count(allIdentities(opContext)), opContext.getTag());
 	}
 
 	@Override
 	public Count<Long> countRoles(OperationContext opContext) throws ConnectorException {
-		/* No tags supported by default so return null */ 
+		/* No tags supported by default so return null */
 		return new Count<>(count(allRoles(opContext)), opContext.getTag());
 	}
 
@@ -89,7 +91,8 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		return count;
 	}
 
-	public final Identity logon(String username, char[] password) throws PrincipalNotFoundException,
+	@Override
+	public Identity logon(String username, char[] password) throws PrincipalNotFoundException,
 			InvalidLoginCredentialsException, ConnectorException {
 		Identity identity = getIdentityByName(username);
 		if (identity == null) {
@@ -105,7 +108,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		securityLog.info("LOGON_SUCCESS [" + username + "]");
 		return identity;
 	}
-	
+
 	/**
 	 * Default operation does nothing, for customisations add logic in implementing connector if it supports
 	 * logoff api.
@@ -124,13 +127,14 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	public boolean supportsOptimisedCheckCredentials() {
 		return false;
 	}
-	
+
 	public boolean checkCredentialsOptimised(String username, String remoteIdentifier, char[] password) throws ConnectorException {
 		throw new UnsupportedOperationException();
 	}
-	
+
+	@Override
 	public final boolean checkCredentials(String username, char[] password, IdentityProcessor... processors) throws ConnectorException {
-		
+
 		/**
 		 * Optimised by LDP to only retrieve Identity once.
 		 */
@@ -154,7 +158,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 
 	/**
 	 * Checks that the supplied credentials are valid for authentication
-	 * 
+	 *
 	 * @param identity
 	 * @param password
 	 * @return <tt>true</tt> if the credentials are valid
@@ -164,6 +168,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		throw new UnsupportedOperationException("Are credentials valid is not supported");
 	}
 
+	@Override
 	public final void changePassword(String username, String guid, char[] oldPassword, char[] password)
 			throws InvalidLoginCredentialsException, ConnectorException {
 		securityLog.info("PASSWORD_CHANGE_ATTEMPT [" + username + "]");
@@ -191,7 +196,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	 * need to override this, but some (including Active Directory) work
 	 * differently when the logged on as the actual identity whose password is
 	 * being changed.
-	 * 
+	 *
 	 * @param identity
 	 * @param oldPassword
 	 * @param password
@@ -205,11 +210,13 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	}
 
 
+	@Override
 	public final void setPassword(String username, String guid, char[] password, boolean forcePasswordChangeAtLogon)
 			throws PrincipalNotFoundException, InvalidLoginCredentialsException, ConnectorException {
 		setPassword(username, guid, password, forcePasswordChangeAtLogon, PasswordResetType.ADMINISTRATIVE);
 	}
 
+	@Override
 	public final void setPassword(String username, String guid, char[] password, boolean forcePasswordChangeAtLogon, PasswordResetType resetType)
 			throws PrincipalNotFoundException, InvalidLoginCredentialsException, ConnectorException {
 		securityLog.info("PASSWORD_RESET_ATTEMPT [" + username + "] type=" + resetType);
@@ -235,6 +242,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		}
 	}
 
+	@Override
 	public final boolean isIdentityNameInUse(String identityName) throws ConnectorException {
 		try {
 			getIdentityByName(identityName);
@@ -244,6 +252,7 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		}
 	}
 
+	@Override
 	public final boolean isRoleNameInUse(String rolename) throws ConnectorException {
 		try {
 			getRoleByName(rolename);
@@ -256,13 +265,14 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	/**
 	 * Very inefficient default implementation. It is highly recommended
 	 * sub-classes override this.
-	 * 
+	 *
 	 * @param name
 	 * @return identity
 	 * @see {@link Connector#getIdentityByName(String)}
 	 * @throws PrincipalNotFoundException
 	 * @throws {@link ConnectorException}
 	 */
+	@Override
 	public Identity getIdentityByName(String name, boolean withGroups) throws PrincipalNotFoundException, ConnectorException {
 		for (Iterator<Identity> identityIterator = allIdentities(OperationContext.createDefault()); identityIterator.hasNext();) {
 			Identity identity = identityIterator.next();
@@ -287,17 +297,18 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		}
 		throw new PrincipalNotFoundException(guid + " not found.");
 	}
-	
+
 	/**
 	 * Very inefficient default implementation. It is highly recommended
 	 * sub-classes override this.
-	 * 
+	 *
 	 * @param name
 	 * @return role
 	 * @see {@link Connector#getIdentityByName(String)}
 	 * @throws PrincipalNotFoundException
 	 * @throws {@link ConnectorException}
 	 */
+	@Override
 	public Role getRoleByName(String name) throws PrincipalNotFoundException, ConnectorException {
 		for (Iterator<Role> roleIterator = allRoles(OperationContext.createDefault()); roleIterator.hasNext();) {
 			Role role = roleIterator.next();
@@ -318,11 +329,12 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	/**
 	 * Default implementation simply returns null. Need to override this to
 	 * create new identity
-	 * 
+	 *
 	 * @param identity
 	 * @param password
 	 * @throws ConnectorException
 	 */
+	@Override
 	public Identity createIdentity(Identity identity, char[] password) throws ConnectorException {
 		throw new UnsupportedOperationException("Create identity is not supported");
 	}
@@ -330,11 +342,12 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	/**
 	 * Default implementation simply returns null. Need to override this to
 	 * create new identity
-	 * 
+	 *
 	 * @param identity
 	 * @param password
 	 * @throws ConnectorException
 	 */
+	@Override
 	public Identity createIdentity(Identity identity, PasswordCreationCallback passwordCallback, boolean forceChange) throws ConnectorException {
 		Identity newIdentity = createIdentity(identity, null);
 		setPassword(newIdentity.getPrincipalName(), newIdentity.getGuid(), passwordCallback.createPassword(newIdentity), forceChange);
@@ -343,34 +356,38 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	/**
 	 * Default implementation simply returns null. Need to override this to
 	 * update a identity
-	 * 
+	 *
 	 * @param identity identity to update
 	 * @throws ConnectorException
 	 */
+	@Override
 	public void updateIdentity(Identity identity) throws ConnectorException {
 		throw new UnsupportedOperationException("Update identity is not supported");
 	}
 
 	/**
 	 * Default implementation. Need to override this to delete a identity
-	 * 
+	 *
 	 * @param identity identity to delete
 	 * @throws ConnectorException
 	 */
+	@Override
 	public void deleteIdentity(String principalName) throws ConnectorException {
 		throw new UnsupportedOperationException("Delete identity is not supported");
 	}
 
 	/**
 	 * Default implementation. Need to override this to delete a identity
-	 * 
+	 *
 	 * @param roleName role to delete
 	 * @throws ConnectorException
 	 */
+	@Override
 	public void deleteRole(String principalName) throws ConnectorException {
 		throw new UnsupportedOperationException("Delete role is not supported");
 	}
-	
+
+	@Override
 	public Role createRole(Role role) throws ConnectorException {
 		throw new UnsupportedOperationException("Create role is not supported");
 	}
@@ -379,7 +396,8 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	public void updateRole(Role role) throws ConnectorException {
 		throw new UnsupportedOperationException("Update role is not supported");
 	}
-	
+
+	@Override
 	public void lockIdentity(Identity identity) throws ConnectorException {
 		throw new UnsupportedOperationException("Lock account is not supported");
 	}
@@ -394,10 +412,12 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 		throw new UnsupportedOperationException("Enable account is not supported");
 	}
 
+	@Override
 	public void unlockIdentity(Identity identity) throws ConnectorException {
 		throw new UnsupportedOperationException("Unlock account is not supported");
 	}
 
+	@Override
 	public final void open(P parameters) throws ConnectorException {
 		this.parameters = parameters;
 		onOpen(parameters);
@@ -405,18 +425,21 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 			throw new ConnectorException("Connector should be open but was closed");
 		}
 	}
-	
+
+	@Override
 	public final P getConfiguration() {
 		return parameters;
 	}
 
 	protected abstract void onOpen(P parameters) throws ConnectorException;
 
+	@Override
 	public void reopen() throws ConnectorException {
 		close();
 		open(parameters);
 	}
 
+	@Override
 	public void close() {
 		onClose();
 	}
@@ -429,11 +452,13 @@ public abstract class AbstractConnector<P extends ConnectorConfigurationParamete
 	public void install(Map<String, String> properties) throws Exception {
 		throw new UnsupportedOperationException();
 	}
-	
+
+	@Override
 	public Object getAttribute(String name) {
 		return attributes.get(name);
 	}
-	
+
+	@Override
 	public void setAttribute(String name, Object val) {
 		attributes.put(name, val);
 	}
