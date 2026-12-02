@@ -261,7 +261,10 @@ public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> 
 		for (int i = 0; i < columnCount; i++) {
 			row.add("");
 		}
-		row.set(getConfiguration().getPasswordFieldIndex(), "");
+		int passwordFieldIndex = getConfiguration().getPasswordFieldIndex();
+		if(passwordFieldIndex > -1) {
+			row.set(passwordFieldIndex, "");
+		}
 		row.set(getConfiguration().getKeyFieldIndex(), identity.getPrincipalName());
 		if (getConfiguration().getGuidFieldIndex() > -1) {
 			row.set(getConfiguration().getGuidFieldIndex(), getInitialGUID(identity));

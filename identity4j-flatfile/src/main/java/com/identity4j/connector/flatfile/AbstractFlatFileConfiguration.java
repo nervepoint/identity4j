@@ -61,9 +61,17 @@ public abstract class AbstractFlatFileConfiguration extends AbstractVFSConfigura
         String val = getConfigurationParameters().getString(KEY_FIELD_SEPARATOR);
         return StringUtil.isNullOrEmpty(val) ? ',' : val.charAt(0);
     }
+    
+    public void setFieldSeparator(char separator) {
+		getConfigurationParameters().set(KEY_FIELD_SEPARATOR, String.valueOf(separator));
+	}
 
     public String getCharset() {
         return getConfigurationParameters().getStringOrDefault(KEY_CHARSET, "UTF-8");
+    }
+    
+    public final void setIdentityPasswordEncoding(String encoding) {
+        getConfigurationParameters().set(KEY_IDENTITY_PASSWORD_ENCODING, encoding);
     }
 
     public int getKeyFieldIndex() {
@@ -71,18 +79,39 @@ public abstract class AbstractFlatFileConfiguration extends AbstractVFSConfigura
     }
 
     public int getGuidFieldIndex() {
-        return getConfigurationParameters().getIntegerOrDefault(KEY_GUID_FIELD_INDEX, 0);
+        return getConfigurationParameters().getIntegerOrDefault(KEY_GUID_FIELD_INDEX, -1);
     }
 
     public int getFullNameFieldIndex() {
-        return getConfigurationParameters().getIntegerOrDefault(KEY_FULL_NAME_FIELD_INDEX, 0);
+        return getConfigurationParameters().getIntegerOrDefault(KEY_FULL_NAME_FIELD_INDEX, -1);
     }
 
     public int getPasswordFieldIndex() {
-        return getConfigurationParameters().getIntegerOrDefault(KEY_PASSWORD_FIELD_INDEX, 0);
+        return getConfigurationParameters().getIntegerOrDefault(KEY_PASSWORD_FIELD_INDEX, getDefaultPasswordFieldIndex());
     }
 
-    @Override
+    public void setKeyFieldIndex(int index) {
+        getConfigurationParameters().set(KEY_KEY_FIELD_INDEX, String.valueOf(index));
+    }
+
+    public void setGuidFieldIndex(int index) {
+        getConfigurationParameters().set(KEY_GUID_FIELD_INDEX, String.valueOf(index));
+    }
+
+    public void setFullNameFieldIndex(int index) {
+        getConfigurationParameters().set(KEY_FULL_NAME_FIELD_INDEX, String.valueOf(index));
+    }
+
+    public void setPasswordFieldIndex(int index) {
+        getConfigurationParameters().set(KEY_PASSWORD_FIELD_INDEX, String.valueOf(index));
+    }
+
+    protected int getDefaultPasswordFieldIndex() {
+    	// Subclasses that provided a specialised implementation of a flat file connector MUST override this method to provide a default password field index if they support passwords.
+		return -1;
+	}
+
+	@Override
     public String getUri() {
         return getConfigurationParameters().getString(KEY_FILENAME);
     }

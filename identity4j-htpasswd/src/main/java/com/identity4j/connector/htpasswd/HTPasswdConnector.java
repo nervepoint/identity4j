@@ -53,8 +53,16 @@ public class HTPasswdConnector extends AbstractFlatFileConnector<FlatFileConfigu
     }
 
     public HTPasswdConnector(Path passwordFile) {
-		this(new FlatFileConfiguration(passwordFile));
+		this(createDefaultConfiguration(passwordFile));
     }
+
+	private static FlatFileConfiguration createDefaultConfiguration(Path passwordFile) {
+		FlatFileConfiguration ffcfg = new FlatFileConfiguration(passwordFile);
+		ffcfg.setFieldSeparator(':');
+		ffcfg.setPasswordFieldIndex(1);
+		ffcfg.setIdentityPasswordEncoding(PlainEncoder.ID);
+		return ffcfg;
+	}
     
     public HTPasswdConnector(FlatFileConfiguration config) {
 		open(config);
@@ -72,7 +80,13 @@ public class HTPasswdConnector extends AbstractFlatFileConnector<FlatFileConfigu
     protected Encoder getEncoderForStoredPassword(char[] storedPassword) throws UnsupportedEncodingException {
         Encoder encoder = super.getEncoderForStoredPassword(storedPassword);
         if(encoder == null) {
-            return getEncoderManager().getEncoderById(UnixDESEncoder.ID);
+        	String enc = getConfiguration().getIdentityPasswordEncoding();
+        	if(enc != null) {
+                return getEncoderManager().getEncoderById(enc);
+        	}
+        	else {
+        		return getEncoderManager().getEncoderById(PlainEncoder.ID);
+        	}
         }
         return encoder;
     }

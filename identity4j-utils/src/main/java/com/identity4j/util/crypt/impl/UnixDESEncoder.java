@@ -28,6 +28,7 @@ import java.util.Arrays;
 import com.identity4j.util.crypt.EncoderException;
 import com.identity4j.util.unix.DESCrypt;
 
+@Deprecated
 public class UnixDESEncoder extends AbstractEncoder {
 
 	public static final String ID = "unix-des";

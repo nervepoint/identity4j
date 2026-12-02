@@ -22,7 +22,7 @@ package com.identity4j.util.crypt.impl;
  * #L%
  */
 
-
+@Deprecated
 public class SHAStringEncoder extends MessageDigestStringEncoder {
 
     public final static String ID = "sha-string";
