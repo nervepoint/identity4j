@@ -1,6 +1,11 @@
 /* HEADER */
 package com.identity4j.connector.flatfile;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import com.identity4j.connector.FileBasedConnectorConfiguration;
+
 /*
  * #%L
  * Identity4J Flat File
@@ -24,11 +29,10 @@ package com.identity4j.connector.flatfile;
  */
 
 
-import com.identity4j.connector.vfs.AbstractVFSConfiguration;
 import com.identity4j.util.MultiMap;
 import com.identity4j.util.StringUtil;
 
-public abstract class AbstractFlatFileConfiguration extends AbstractVFSConfiguration {
+public abstract class AbstractFlatFileConfiguration extends FileBasedConnectorConfiguration {
     public static final String KEY_FILENAME = "fileName";
     public static final String KEY_FIELD_SEPARATOR = "fieldSeparator";
     public static final String KEY_CHARSET = "charset";
@@ -112,7 +116,9 @@ public abstract class AbstractFlatFileConfiguration extends AbstractVFSConfigura
 	}
 
 	@Override
-    public String getUri() {
-        return getConfigurationParameters().getString(KEY_FILENAME);
+    public Path getFile() {
+		/* TODO - This should be a Path object, but the configuration parameters are stored as strings. We need to convert the string to a Path object. 
+		 * Resolve this when all connector configuration is turned  into proper immutable builders */
+        return Paths.get(getConfigurationParameters().getString(KEY_FILENAME));
     }
 }

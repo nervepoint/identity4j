@@ -26,6 +26,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -39,8 +42,6 @@ import java.util.StringTokenizer;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.commons.vfs2.Capability;
-import org.apache.commons.vfs2.FileObject;
 
 import com.identity4j.connector.OperationContext;
 import com.identity4j.connector.ResultIterator;
@@ -603,11 +604,7 @@ public class UnixConnector extends AbstractFlatFileConnector<UnixConfiguration> 
 		// write new row to remote file
 		try {
 			groupFlatFile.add(row);
-			if (groupFlatFile.getFile().getFileSystem().hasCapability(Capability.APPEND_CONTENT)) {
-				groupFlatFile.appendRow(row);
-			} else {
-				groupFlatFile.writeRows();
-			}
+			groupFlatFile.appendRow(row);
 		} catch (ConnectorException ce) {
 			groupFlatFile.remove(row);
 			throw ce;
@@ -676,11 +673,7 @@ public class UnixConnector extends AbstractFlatFileConnector<UnixConfiguration> 
 				passwordFile.add(passwordRow);
 
 				try {
-					if (passwordFile.getFile().getFileSystem().hasCapability(Capability.APPEND_CONTENT)) {
-						passwordFile.appendRow(passwordRow);
-					} else {
-						passwordFile.writeRows();
-					}
+					passwordFile.appendRow(passwordRow);
 				} catch (IOException e) {
 					throw new ConnectorException("Failed to append row.", e);
 				}
@@ -870,7 +863,7 @@ public class UnixConnector extends AbstractFlatFileConnector<UnixConfiguration> 
 	private void checkGroupLoaded() throws IOException {
 		if (groupFlatFile == null) {
 			groupFlatFile = new LocalDelimitedFlatFile(
-					getFileSystemManager().resolveFile(((UnixConfiguration) getConfiguration()).getGroupFileUri()),
+					Paths.get(((UnixConfiguration) getConfiguration()).getGroupFileUri()),
 					getConfiguration().getCharset());
 			groupFlatFile.addIndex(0); // Name
 			groupFlatFile.addIndex(GID_INDEX); // GID
@@ -947,9 +940,8 @@ public class UnixConnector extends AbstractFlatFileConnector<UnixConfiguration> 
 		}
 
 		if (shadowFlatFile == null) {
-			FileObject shadowFile = getFileSystemManager()
-					.resolveFile(((UnixConfiguration) getConfiguration()).getShadowFileUri());
-			if (shadowFile.exists()) {
+			Path shadowFile = Paths.get(((UnixConfiguration) getConfiguration()).getShadowFileUri());
+			if (Files.exists(shadowFile)) {
 				/*
 				 * If there is a shadow file, then the passwords are here. It
 				 * must be readable by the Java process owner

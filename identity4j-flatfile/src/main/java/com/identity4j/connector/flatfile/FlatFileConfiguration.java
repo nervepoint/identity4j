@@ -21,4 +21,14 @@ public final class FlatFileConfiguration extends AbstractFlatFileConfiguration {
 	public Class<? extends Connector<?>> getConnectorClass() {
 		return FlatFileConnector.class;
 	}
+
+	@Override
+	public String getUsernameHint() {
+		return null;
+	}
+
+	@Override
+	public String getHostnameHint() {
+		return null;
+	}
 }

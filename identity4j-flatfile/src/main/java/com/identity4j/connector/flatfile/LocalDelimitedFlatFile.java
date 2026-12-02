@@ -26,18 +26,18 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
-
-import org.apache.commons.vfs2.FileObject;
-import org.apache.commons.vfs2.FileSystemException;
 
 public class LocalDelimitedFlatFile extends DelimitedFlatFile {
 
-    private FileObject file;
+    private Path file;
     private String charsetName;
     private long lastModified;
 
-    public LocalDelimitedFlatFile(FileObject file, String charsetName) {
+    public LocalDelimitedFlatFile(Path file, String charsetName) {
         super();
         this.file = file;
         this.charsetName = charsetName;
@@ -51,23 +51,23 @@ public class LocalDelimitedFlatFile extends DelimitedFlatFile {
 
     public boolean isStale() {
         try {
-            return file.exists() && file.getContent().getLastModifiedTime() != lastModified;
-        } catch (FileSystemException e) {
+            return Files.exists(file) && Files.getLastModifiedTime(file).toInstant().toEpochMilli()  != lastModified;
+        } catch (IOException e) {
             return false;
         }
     }
 
     public void load() throws IOException {
-        if (!file.exists()) {
-            throw new FileNotFoundException(file.getName().getURI());
+        if (!Files.exists(file)) {
+            throw new FileNotFoundException(file.getFileName().toString());
         }
-        try (InputStream in = file.getContent().getInputStream()) {
+        try (InputStream in = Files.newInputStream(file)) {
             load(in, charsetName);
         }
-        lastModified = file.getContent().getLastModifiedTime();
+        lastModified = Files.getLastModifiedTime(file).toInstant().toEpochMilli();
     }
 
-    public FileObject getFile() {
+    public Path getFile() {
         return file;
     }
 
@@ -79,18 +79,14 @@ public class LocalDelimitedFlatFile extends DelimitedFlatFile {
 
     @Override
     protected void writeRows(List<List<String>> rows, boolean append) throws IOException {
-        if (!file.exists()) {
-            throw new FileNotFoundException(file.getName().getURI());
+        if (!Files.exists(file)) {
+            throw new FileNotFoundException(file.getFileName().toString());
         }
-        OutputStream output = getFile().getContent().getOutputStream(append);
-        try {
-
+        try(OutputStream output = Files.newOutputStream(file, append ? StandardOpenOption.APPEND : StandardOpenOption.TRUNCATE_EXISTING)) {
             for (List<String> row : rows) {
                 write(output, row, charsetName);
             }
-            lastModified = file.getContent().getLastModifiedTime();
-        } finally {
-            output.close();
         }
+        lastModified = Files.getLastModifiedTime(file).toInstant().toEpochMilli();
     }
 }

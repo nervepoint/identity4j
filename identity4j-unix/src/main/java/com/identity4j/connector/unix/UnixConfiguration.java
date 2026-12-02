@@ -69,4 +69,14 @@ public class UnixConfiguration extends AbstractFlatFileConfiguration {
 	public Class<? extends Connector<?>> getConnectorClass() {
 		return UnixConnector.class;
 	}
+
+	@Override
+	public String getUsernameHint() {
+		return null;
+	}
+
+	@Override
+	public String getHostnameHint() {
+		return null;
+	}
 }

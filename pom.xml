@@ -75,7 +75,6 @@
 	</developers>
 	<modules>
 		<module>identity4j-utils</module>
-		<module>identity4j-vfs</module>
 		<module>identity4j-connector</module>
 		<module>identity4j-http</module>
 		<module>identity4j-flatfile</module>

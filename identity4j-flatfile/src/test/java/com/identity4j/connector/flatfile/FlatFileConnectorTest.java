@@ -28,11 +28,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Properties;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.vfs2.FileObject;
-import org.apache.commons.vfs2.VFS;
 import org.junit.Test;
 
 import com.identity4j.connector.AbstractConnectorTest;
@@ -63,8 +64,8 @@ public class FlatFileConnectorTest<C extends ConnectorConfigurationParameters> e
                     throws Error {
         try {
             final String fileName = properties.getProperty(key, defaultValue);
-            FileObject obj = VFS.getManager().resolveFile(fileName);
-            try(InputStream in = obj.getContent().getInputStream()) {
+            Path obj = Paths.get(fileName);
+            try(InputStream in = Files.newInputStream(obj)) {
                 final File createTempFile = File.createTempFile("test", ".txt");
                 createTempFile.deleteOnExit();
                 try(FileOutputStream fos = new FileOutputStream(createTempFile)) {

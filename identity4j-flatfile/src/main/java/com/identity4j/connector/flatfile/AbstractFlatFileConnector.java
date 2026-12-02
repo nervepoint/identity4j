@@ -27,22 +27,22 @@ package com.identity4j.connector.flatfile;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.apache.commons.vfs2.Capability;
-import org.apache.commons.vfs2.FileObject;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import com.identity4j.connector.AbstractConnector;
 import com.identity4j.connector.ConnectorCapability;
 import com.identity4j.connector.OperationContext;
 import com.identity4j.connector.ResultIterator;
@@ -51,14 +51,13 @@ import com.identity4j.connector.exception.PrincipalNotFoundException;
 import com.identity4j.connector.principal.Identity;
 import com.identity4j.connector.principal.IdentityImpl;
 import com.identity4j.connector.principal.Role;
-import com.identity4j.connector.vfs.AbstractVFSConnector;
 import com.identity4j.util.StringUtil;
 import com.identity4j.util.crypt.Encoder;
 import com.identity4j.util.crypt.EncoderException;
 import com.identity4j.util.crypt.EncoderManager;
 import com.identity4j.util.crypt.impl.DefaultEncoderManager;
 
-public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> extends AbstractVFSConnector<P> {
+public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> extends AbstractConnector<P> {
 	private final static EncoderManager encoderManager = DefaultEncoderManager.getInstance();
 
 	private static final Log log = LogFactory.getLog(AbstractFlatFileConnector.class);
@@ -282,11 +281,7 @@ public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> 
 		try {
 			onCreateUser(identity, row, password);
 			flatFile.add(row);
-			if (flatFile.getFile().getFileSystem().hasCapability(Capability.APPEND_CONTENT)) {
-				flatFile.appendRow(row);
-			} else {
-				flatFile.writeRows();
-			}
+			flatFile.appendRow(row);
 			onCreatedUser(identity, password);
 		} catch (ConnectorException ce) {
 			flatFile.remove(row);
@@ -408,7 +403,6 @@ public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> 
 
 	@Override
 	protected void onOpen(P config) throws ConnectorException {
-		super.onOpen(config);
 		checkLoaded();
 		open = true;
 	}
@@ -419,9 +413,9 @@ public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> 
 	}
 
 	protected void checkLoaded() throws ConnectorException {
-		final FileObject file = getFile();
+		final Path file = getConfiguration().getFile();
 		try {
-			if (!file.exists()) {
+			if (!Files.exists(file)) {
 				throw new FileNotFoundException(file + " does not exist.");
 			}
 		} catch (Exception fse) {
@@ -459,6 +453,11 @@ public class AbstractFlatFileConnector<P extends AbstractFlatFileConfiguration> 
 			row.add("");
 		}
 		row.set(idx, value);
+	}
+
+	@Override
+	public boolean isReadOnly() {
+		return !Files.isWritable(getConfiguration().getFile());
 	}
 
 }

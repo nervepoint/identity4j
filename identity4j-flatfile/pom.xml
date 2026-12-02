@@ -13,11 +13,6 @@
 	<dependencies>
 		<dependency>
 			<groupId>com.nervepoint</groupId>
-			<artifactId>identity4j-vfs</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>com.nervepoint</groupId>
 			<artifactId>identity4j-connector</artifactId>
 			<version>${project.version}</version>
 		</dependency>
